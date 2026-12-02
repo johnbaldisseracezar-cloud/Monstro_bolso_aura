@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Pokémon Lolse V10</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Monstro Bolso Aura</title>
 <style>
 :root{--bg:#e8efe0;--fg:#1c2a1c;--card:#f6f9f0;--ac:#2f6f4f;--bf:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10160f;--fg:#dfead6;--card:#1b2619;--ac:#6fc296;--bf:#10160f}}
@@ -2111,8 +2111,9 @@ function enterIn(k){G.inn=k;G.ret=[P.x,P.y+1];loadIn(0);G.pos=[P.x,P.y];curR="";
 function exitIn(){const r=G.ret||[CX,CY+1];G.inn=0;loadIsl(G.isl==null?-1:G.isl,1);P.x=r[0];P.y=r[1];G.pos=[P.x,P.y];curR="";hud="Você saiu.";save();go("world")}
 function healSt(){G.team.forEach(m=>m.hp=m.mhp);hud="🩺 Sua equipe foi curada!";$("hud").textContent=hud;save()}
 function homeWarp(){G.inn=0;G.isl=-1;loadIsl(-1,1);P.x=CX;P.y=CY+1;G.pos=[P.x,P.y]}
-const SB={url:"",key:"",room:"",me:"",tk:"",user:"",on:0,peers:{},msg:"",last:"",lp:"",cl:null,ch:null,fr:[],inv:[],fm:"",fin:""};
+const SB={url:"https://fhqblvgtnmwplgtihzpg.supabase.co",key:"sb_publishable_BFHYwJBVUiuVejxTX0QmVA_h6ezwsq7",room:"",me:"",tk:"",user:"",on:0,peers:{},msg:"",last:"",lp:"",cl:null,ch:null,fr:[],inv:[],fm:"",fin:""};
 try{Object.assign(SB,JSON.parse(localStorage.getItem("mb-sb")||"{}"))}catch(e){}
+if(!SB.url)SB.url="https://fhqblvgtnmwplgtihzpg.supabase.co";if(!SB.key)SB.key="sb_publishable_BFHYwJBVUiuVejxTX0QmVA_h6ezwsq7";
 const sbKeep=()=>{try{localStorage.setItem("mb-sb",JSON.stringify({url:SB.url,key:SB.key,room:SB.room,me:SB.me,tk:SB.tk,user:SB.user}))}catch(e){}};
 const curI=()=>G.isl==null?-1:G.isl,worldSt=()=>({beat:G.beat||{}}),nurl=u=>(u||"").trim().replace(/\/rest\/v1\/?$/,"").replace(/\/+$/,"");
 function cl(){if(SB.cl)return SB.cl;if(!window.supabase)throw new Error("A biblioteca do Supabase não carregou (rede bloqueada). Hospede o arquivo no seu próprio site.");SB.url=nurl(SB.url);if(!SB.url||!SB.key)throw new Error("Preencha a URL e a chave em 🌐 Online.");return SB.cl=window.supabase.createClient(SB.url,SB.key)}
@@ -2589,4 +2590,11 @@ async function cloudSave14(){const c=cl(),{data,error}=await c.auth.getUser();if
 async function cloudLoad14(){const c=cl(),{data,error}=await c.auth.getUser();if(error||!data.user)throw Error('Entre na conta v14.');const res=await c.from('lolse14_saves').select('progress').eq('owner_id',data.user.id).single();if(res.error)throw res.error;if(!confirm('Substituir progresso local?'))return;G=res.data.progress;fusLoad();save();if(G.inn)loadIn(1);else loadIsl(curI(),1);if(G.pos){P.x=G.pos[0];P.y=G.pos[1]}go('world')}
 })();
 
+</script><script>
+(()=>{
+const prev=r;
+async function panel(){const c=cl();const {data,error}=await c.auth.getUser();if(error||!data.user)throw Error('Entre na conta Supabase v14 primeiro.');return [c,data.user.id]}
+async function friends(action){const [c,id]=await panel();if(action==='id'){alert(id);return}let q=c.from('aura_friends');if(action==='request'){const recipient=prompt('ID do amigo');if(!recipient)return;q=q.insert({sender:id,recipient})}else if(action==='accept'){const sender=prompt('ID de quem enviou o pedido');if(!sender)return;q=q.update({accepted:true}).eq('sender',sender).eq('recipient',id)}else if(action==='remove'){const other=prompt('ID do amigo');if(!other)return;if(!/^[0-9a-f-]{36}$/i.test(other))throw Error('ID inválido');q=q.delete().or(`and(sender.eq.${id},recipient.eq.${other}),and(sender.eq.${other},recipient.eq.${id})`)}else{q=q.select('*')}const {data,error}=await q;if(error)throw error;alert(action==='list'?JSON.stringify(data,null,2):'Operação concluída')}
+r=function(){prev();if(S!=='online')return;const a=$('app');if(!a)return;const d=document.createElement('section');const h=document.createElement('h3');h.textContent='Monstro Bolso Aura — Amigos';d.append(h);for(const [label,action] of [['Meu ID','id'],['Adicionar amigo','request'],['Aceitar pedido','accept'],['Listar amizades','list'],['Remover amizade','remove']]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>friends(action).catch(e=>alert(e.message));d.append(b)}a.append(d)};
+})();
 </script></body></html>
