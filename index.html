@@ -3185,6 +3185,14 @@ const prevTile=tile,prevChr=chr;
 const ocean=()=>G?.isl===-81&&!G.inn;
 tile=function(g,t,x,y,X,Y,T){if(!ocean()||![0,93].includes(t))return prevTile(g,t,x,y,X,Y,T);g.save();g.translate(X,Y);const h=Math.sin(x*.31+y*.24),v=Math.sin(x*.15-y*.37);g.fillStyle=`rgb(${Math.round(13+h*4)},${Math.round(103+v*15)},${Math.round(159+h*12)})`;g.fillRect(0,0,32,32);for(let j=0;j<3;j++){let a=((x*13+y*7+j*19+Math.floor(T*5))%32+32)%32,b=5+j*10;g.fillStyle=j===0?'#76d6e7':'#329cbd';g.fillRect(a,b,Math.min(9,32-a),1);g.fillRect((a+3)%32,b+1,Math.min(5,32-(a+3)%32),1)}if((x*17+y*11)%13===0){g.fillStyle='#a5e8ec';g.fillRect(12,15,3,1);g.fillRect(13,14,1,3)}g.restore()};
 chr=function(g,x,y,d,f,c,o={}){if(!ocean()||!o.cap||o.npc)return prevChr(g,x,y,d,f,c,o);g.save();g.translate(x+16,y+16);g.rotate(({u:0,r:Math.PI/2,d:Math.PI,l:-Math.PI/2})[d]??0);const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};for(let j=0;j<3;j++){let k=(Math.floor(Date.now()/130)+j)%3;R(-9-j*2,13+j*4,3,2,'#d7faff');R(6+j*2,13+j*4,3,2,'#d7faff');R(-2,15+j*4+k,4,2,'#8bdbea')}R(-8,-12,16,27,'#174b65');R(-5,-15,10,3,'#e9f6f5');R(-7,-12,14,22,'#f3f6ee');R(-5,-10,10,19,'#d83f35');R(-3,-8,6,7,'#24354b');R(-6,1,12,8,'#24354b');R(-4,-1,8,8,'#315fd1');R(-4,-6,8,6,'#edc09a');R(-5,-7,10,3,'#e9e9ef');R(-8,-2,3,2,'#f2d0a7');R(5,-2,3,2,'#f2d0a7');g.restore()};
+})();</script><script>(()=>{
+const previousSail=sail, previousMove=mv, previousRender=r;
+function sunny(){return !!G && G.isl===-14 && !G.inn;}
+function destinations(){stop();go('boat');}
+function travel(i){if(!sunny())return previousSail(i);if(!Number.isInteger(i)||i< -1||i>=ISL.length)return;stop();G.sunnyInside=false;G.inn=0;G.loc='';G.isl=i;loadIsl(i,false);G.pos=[P.x,P.y];AN.s=0;curR='';hud='Chegamos!';save();go('world');}
+sail=travel;window.lolse14Exit=destinations;
+mv=function(dx,dy){if(sunny()&&!G.sunnyInside&&S==='world'&&!lock&&M[P.y+dy]?.[P.x+dx]===43)return destinations();return previousMove(dx,dy);};
+r=function(){const z=previousRender();if(sunny()&&S==='boat'){const a=document.getElementById('app');if(a){a.replaceChildren();const h=document.createElement('div');h.className='box';h.textContent='Thousand Sunny • Escolhe a ilha de destino';a.append(h);const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;a.append(b);};add('Ilha Central',()=>travel(-1));ISL.forEach((island,i)=>add(island.name,()=>travel(i)));add('Voltar ao convés',()=>go('world'));}}return z;};
 })();</script></body></html>
 
 <script>(()=>{
