@@ -3313,3 +3313,10 @@ go=function(s){let z=old.go(s);if(s==='world'&&S==='world'&&G&&!G.inn&&!state().
 r=function(){let z=old.r();if(!G||!$('app'))return z;let add=(label,fn)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('app').append(b)};if(S==='world'&&state().gift&&!state().won&&G.team.some(m=>m.sp===state().gift&&m.hp>0))add('Desafio cósmico • Deoxys',boss);if(S==='battle'&&!B.over&&lead()?.sp===RAY&&lead().sh&&state().gift===RAY&&!B.megaUsed&&!B.dmaxUsed)add('Mega Rayquaza',()=>transform13('mega'));return z};
 })();
 </script>
+
+<script>(()=>{
+const previous=cdo;
+function badges(){G.beat??={};G.beat[99]=1;ISL.forEach(I=>{if(I.leader)G.beat[I.leader.id]=1});}
+function lessons(){G.auraLessons=8;G.auraExamResults??={};for(let i=0;i<10;i++)G.auraExamResults[i]={passed:true,score:10,total:10};G.auraExamStars=Math.max(G.auraExamStars||0,10);G.teslaPass21=true;G.teslaPage21=9;G.ocean22??={};G.ocean22.started=true;G.schoolDay=false;G.flags??={};G.flags.kunshu=1;G.beat??={};G.beat.school_first_duel=1;}
+cdo=function(){const code=($('cd')?.value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(!['otavio','prepara'].includes(code))return previous();if(!G?.team?.length)return alert('Crie uma aventura e escolha seu Pokémon inicial primeiro.');if(!confirm('Código de teste: alterar o progresso deste espaço de aventura?'))return;badges();lessons();if(code==='prepara'){Object.assign(G.flags,{kunshu:1,frag:1,rhythm:1,rec:1,hell:1,sky:1,liga:1});for(const id of ['org1','z1','z2','z3','e4_0','e4_1','e4_2','e4_3','kun'])G.beat[id]=1;G.qs=QS.length;G.ch=9;G.heart=1;tmp.qb=0;Object.assign(G.ocean22,{started:true,sample:true,done:true,fragment:true,student:true,wreck:true,anomaly:true});}save();cmsg=code==='prepara'?'Campanha principal concluída para teste.':'Todas as aulas, provas e insígnias liberadas.';r();alert(cmsg);};
+})();</script>
