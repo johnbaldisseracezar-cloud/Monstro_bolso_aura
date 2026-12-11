@@ -2312,7 +2312,24 @@ TR[6].k=0;TR[6].st=0;TR[7].k=1;TR[7].st=0;
 function hit(a,d,mv){const mu=mult(mv.t,d),stab=(a.star||SP[a.sp].t.includes(mv.t))?1.5:1;const dm=mu?Math.max(1,Math.floor(((2*a.lv/5+2)*mv.p*st(a,SPEC.includes(mv.t)?3:1)/st(d,SPEC.includes(mv.t)?4:2)/50+2)*mu*stab*(.85+Math.random()*.15))):0;d.hp=Math.max(0,d.hp-dm);if(d.hp<=0)d.star=0;B.a=d==B.foe?"f":"p";B.log.push(`${a.nick} usou ${mv.n}! ${mu>1?"Super efetivo!":mu==0?"Não afeta...":mu<1?"Pouco efetivo...":""} (-${dm})`)}
 function chk(){const F=B.foe;if(F.hp<=0){B.log.push(`${F.nick} desmaiou!`);awardDefeatXP(F);{const mo=B.tr?F.lv*15:F.lv*6;G.money=(G.money||0)+mo;B.log.push("💰 +₽"+mo)}if(B.tr){const t=B.tr;if(++t.i<t.t.length){B.foe=mk(t.t[t.i][0],t.t[t.i][1]);if(t.t[t.i][2])B.foe.sh=1;G.dex[B.foe.sp]=G.dex[B.foe.sp]||1;B.new=1;B.log.push(t.n+" enviou "+B.foe.nick+"!");return 0}(G.beat||(G.beat={}))[t.id]=1;G.balls+=2;G.fr=(G.fr||0)+(t.b?10:1);if(t.b){G.money=(G.money||0)+500;B.log.push("🏅 Insígnia "+t.b+" conquistada! +₽500")}B.log.push("Você venceu "+t.n+"! +2 Monstro Bolas 🔴");if(t.gym){G.badge=1;tmp.end=1;B.log.push("🏅 Insígnia Normal de Lolse conquistada!")}B.over=1;return 1}if(Math.random()<.3){G.balls++;B.log.push("Você achou 1 Monstro Bola!")}B.over=1;return 1}
 if(!G.team.some(m=>m.hp>0)){B.log.push("Sua equipe desmaiou... Você acorda no Centro de Respawn.");G.team.forEach(m=>m.hp=m.mhp);homeWarp();B.over=1;return 1}return 0}
-function foeAtk(){const P=lead(),mv=moves(B.foe),v=mv[R(mv.length)];hit(B.foe,P,v);if(P.hp<=0){B.log.push(`${P.nick} desmaiou!`);const n=lead();if(n)B.log.push(`Vai, ${n.nick}!`)}}
+
+function auraStrategicMove(b,p,options){
+ if(!p||!options.length)return null;
+ const t=b.tr||{}, id=String(t.id??'');
+ const skill=id==='kun'?1:(id.startsWith('e4_')||b.postStoryBoss||b.trioBoss)?0.95:b.boss?0.88:(t.gym||t.b)?0.8:0;
+ if(!skill)return options[R(options.length)];
+ const a=b.foe;
+ const scored=options.filter(m=>m&&m.p>0&&CH[m.t]).map(m=>{
+ const mu=mult(m.t,p), stab=(a.star||SP[a.sp].t.includes(m.t))?1.5:1;
+ const damage=mu?Math.max(1,Math.floor(((2*a.lv/5+2)*m.p*st(a,SPEC.includes(m.t)?3:1)/st(p,SPEC.includes(m.t)?4:2)/50+2)*mu*stab*.925)):0;
+ const adapted=p.auraAdapt?.[String(m.n).normalize('NFC').toLowerCase()]||0;
+ const score=(adapted>=5?0:Math.min(damage,p.hp)+(damage>=p.hp? p.mhp*.25:0))*(1+Math.random()*(1-skill)*.35);
+ return {m,score};
+ }).sort((a,b)=>b.score-a.score);
+ return scored[0]?.m||options[R(options.length)];
+}
+
+function foeAtk(){const P=lead(),mv=moves(B.foe),v=auraStrategicMove(B,P,mv);if(!P||!v)return;hit(B.foe,P,v);if(P.hp<=0){B.log.push(`${P.nick} desmaiou!`);const n=lead();if(n)B.log.push(`Vai, ${n.nick}!`)}}
 function act(i){const P=lead(),F=B.foe,v=moves(P)[i];for(const x of st(P,5)>=st(F,5)?["p","f"]:["f","p"]){if(x=="p")hit(P,F,v);else foeAtk();if(chk())break}save();r()}
 function ball(){if(B.tr){B.log.push("Não dá para capturar monstros de treinadores!");r();return}if(G.balls<1){B.log.push("Sem Monstro Bolas!");r();return}G.balls--;const F=B.foe;B.log.push("Você lançou uma Monstro Bola! 🔴");const T=SP[F.sp].T||400,rt=T<=350?.7:T<=450?.55:T<=560?.4:.25,ch=Math.min(.95,(1-.6*F.hp/F.mhp)*rt+.05),pk=Math.pow(ch,1/3);let sh=0;while(sh<3&&Math.random()<pk)sh++;B.log.push("A bola balança... "+(sh?"🔴".repeat(sh):"💨"));if(sh==3){teamXP(Math.max(1,Math.floor(F.lv*2)));B.log.push(`Gotcha! ${F.nick} foi capturado!`);G.dex[F.sp]=2;if(G.team.length<6)G.team.push(F);else{(G.box||(G.box=[])).push(F);B.log.push(F.nick+" foi enviado para a Box! 📦")}B.over=1}else{B.log.push(sh?"Quase! Ele escapou da bola!":"Ele escapou na hora!");foeAtk();chk()}save();r()}
 function run(){if(B.tr){B.log.push("Não dá para fugir de um treinador!");r();return}B.log.push("Você fugiu em segurança!");B.over=1;r()}
